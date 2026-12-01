@@ -162,13 +162,13 @@ function FleetInner() {
 
       {/* KPI tiles */}
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
-        <StatTile label="Available" value={stats.available} icon="check" />
-        <StatTile label="Assigned" value={stats.assigned} icon="user" />
-        <StatTile label="Inactive" value={stats.inactive} icon="archive" />
-        <StatTile label="In shop" value={stats.in_shop} icon="wrench" />
-        <StatTile label="Needs attention" value={stats.attention} icon="alert" tone={stats.attention > 0 ? "danger" : undefined} />
-        <StatTile label="Vendor" value={stats.vendor} icon="truck" />
-        <StatTile label="Owner-operators" value={stats.owner_op} icon="person" />
+        <StatTile label="Available" value={stats.available} icon="check" tone="moss" />
+        <StatTile label="Assigned" value={stats.assigned} icon="user" tone="teal" />
+        <StatTile label="Inactive" value={stats.inactive} icon="archive" tone="steel" />
+        <StatTile label="In shop" value={stats.in_shop} icon="wrench" tone="sky" />
+        <StatTile label="Needs attention" value={stats.attention} icon="alert" tone={stats.attention > 0 ? "danger" : "steel"} />
+        <StatTile label="Vendor" value={stats.vendor} icon="box" tone="grape" />
+        <StatTile label="Owner-operators" value={stats.owner_op} icon="person" tone="teal" />
       </div>
 
       {showImport && <ImportDialog kind="trucks" onClose={() => setShowImport(false)} onImported={load} />}

@@ -36,10 +36,15 @@ export function StatTile({
   label: string;
   value: number;
   icon: IconName;
-  tone?: "danger" | "amber";
+  tone?: "danger" | "amber" | "teal" | "grape" | "sky" | "moss" | "steel";
 }) {
   const badge = tone === "danger" ? "bg-danger-wash text-danger"
     : tone === "amber" ? "bg-amber-wash text-amber-ink"
+    : tone === "teal" ? "bg-teal-wash text-teal"
+    : tone === "grape" ? "bg-grape-wash text-grape"
+    : tone === "sky" ? "bg-sky-wash text-sky"
+    : tone === "moss" ? "bg-moss-wash text-moss"
+    : tone === "steel" ? "bg-mist text-steel"
     : "bg-pine-wash text-pine";
   return (
     <div className="card flex items-start justify-between gap-2 p-4">

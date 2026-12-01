@@ -13,6 +13,36 @@ Two deployable units plus PostgreSQL:
   `CREATE EXTENSION cube; CREATE EXTENSION earthdistance;` before
   `alembic upgrade head`.
 
+## Frontend on Vercel
+
+The frontend lives in `frontend/` and proxies `/api/*` and `/media/*` to the
+backend via `next.config.ts` rewrites, so the browser only talks to the
+Vercel origin (no CORS, no mixed content with the HTTP backend).
+
+**Option A — CLI (fastest):**
+
+```bash
+cd frontend
+npx vercel@latest          # first run: log in, link/create the project
+npx vercel@latest --prod   # production deploy
+```
+
+**Option B — Git import:** push the repo to GitHub, then in Vercel
+"Add New → Project", pick the repo and set **Root Directory = `frontend`**
+(framework is auto-detected; `frontend/vercel.json` pins it).
+
+**Environment variables** (Project → Settings → Environment Variables):
+
+| Variable | Value | Notes |
+|---|---|---|
+| `API_PROXY_TARGET` | `http://187.124.130.233:8010` | Optional, this is the default. Read at build time — redeploy after changing. |
+| `NEXT_PUBLIC_API_URL` | *(leave unset)* | Unset = same-origin `/api` through the proxy. |
+| `NEXT_PUBLIC_RINGCENTRAL_CLIENT_ID` | *(optional)* | RingCentral phone widget. |
+
+**Backend side:** set `FRONTEND_URL` (and `YF_CORS_ORIGINS`) in the VPS
+`.env` to the real Vercel URL — it is used in email links (verification,
+password reset). The compose default is `https://your-fleet.vercel.app`.
+
 ## Checklist
 
 1. **Secrets**: set a unique 32+ byte `JWT_SECRET`; use a dedicated database
