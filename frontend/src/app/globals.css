@@ -1,0 +1,253 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@import "leaflet.markercluster/dist/MarkerCluster.css";
+
+/* YourFleet design tokens.
+   Forest green = brand & structure. Charcoal = dark surfaces.
+   Safety orange (--color-cta, dark text on it) = actions.
+   Amber = savings & partner offers ONLY. */
+@theme {
+  --color-ink: #1b1e22;
+  --color-charcoal: #16181b;
+  --color-charcoal-2: #1f2419;
+  --color-steel: #4c545e;
+  --color-faint: #878f99;
+  --color-mist: #f1f3f2;
+  --color-panel: #ffffff;
+  --color-line: #dde1e3;
+
+  --color-pine: #175235;
+  --color-pine-dark: #0f3a24;
+  --color-pine-wash: #e7f0ea;
+
+  --color-cta: #f97316;
+  --color-cta-hover: #e2630a;
+
+  --color-amber: #e8a317;
+  --color-amber-wash: #fdf3e0;
+  --color-amber-ink: #6e4e00;
+
+  --color-danger: #a4392e;
+  --color-danger-wash: #f9ebe9;
+
+  --font-sans: var(--font-inter), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-grotesk), var(--font-inter), sans-serif;
+
+  /* Layered elevation: ambient + key. */
+  --shadow-card: 0 1px 2px rgb(22 24 27 / 0.05), 0 8px 24px -12px rgb(22 24 27 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(22 24 27 / 0.06), 0 16px 32px -12px rgb(23 82 53 / 0.22);
+  --shadow-pop: 0 24px 64px -16px rgb(22 24 27 / 0.45);
+  --shadow-cta: 0 2px 4px rgb(226 99 10 / 0.25), 0 8px 20px -8px rgb(226 99 10 / 0.5);
+}
+
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, .display {
+  font-family: var(--font-display);
+  letter-spacing: -0.015em;
+}
+
+::selection {
+  background: var(--color-pine);
+  color: #fff;
+}
+
+/* Quiet scrollbars (WebKit) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-steel) 35%, transparent);
+  border-radius: 8px;
+  border: 2px solid var(--color-mist);
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+@layer components {
+  /* Surfaces */
+  .card {
+    @apply rounded-xl border border-line/70 bg-panel shadow-(--shadow-card);
+  }
+
+  /* Controls */
+  .field {
+    @apply w-full rounded-lg border border-line bg-panel px-3.5 py-2.5 text-[15px] text-ink shadow-[inset_0_1px_2px_rgb(22_24_27/0.03)] placeholder:text-faint transition-[border-color,box-shadow] focus:border-pine focus:outline-none focus:ring-4 focus:ring-pine/15;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-cta px-4 py-2.5 text-[15px] font-bold text-ink shadow-(--shadow-cta) transition-[background-color,box-shadow,transform] hover:bg-cta-hover active:translate-y-px active:shadow-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-cta/30 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-forest {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-pine px-4 py-2.5 text-[15px] font-semibold text-white shadow-[0_2px_4px_rgb(15_58_36/0.2),0_8px_20px_-8px_rgb(15_58_36/0.5)] transition-[background-color,box-shadow,transform] hover:bg-pine-dark active:translate-y-px active:shadow-none focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pine/25 disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-quiet {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-panel px-4 py-2.5 text-[15px] font-semibold text-ink shadow-[0_1px_2px_rgb(22_24_27/0.05)] transition-[border-color,background-color,transform] hover:border-steel/60 hover:bg-mist active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-pine/20 disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-danger/35 bg-panel px-4 py-2.5 text-[15px] font-semibold text-danger transition-[background-color,transform] hover:bg-danger-wash active:translate-y-px focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-danger/20 disabled:opacity-50;
+  }
+
+  /* Filter chip (search toolbar) */
+  .chip {
+    @apply inline-flex cursor-pointer select-none items-center gap-2 rounded-full border border-line bg-panel px-3.5 py-1.5 text-sm font-medium text-steel shadow-[0_1px_2px_rgb(22_24_27/0.04)] transition-[border-color,background-color,color] hover:border-steel/60 hover:text-ink;
+  }
+  .chip::before {
+    content: "";
+    @apply h-1.5 w-1.5 rounded-full bg-line transition-colors;
+  }
+  .chip[data-on="true"] {
+    @apply border-pine/50 bg-pine-wash text-pine;
+  }
+  .chip[data-on="true"]::before {
+    @apply bg-pine;
+  }
+
+  /* Result card */
+  .shop-card {
+    @apply block rounded-xl border border-line/70 bg-panel p-4 shadow-(--shadow-card) transition-[border-color,box-shadow,transform] hover:-translate-y-0.5 hover:border-pine/50 hover:shadow-(--shadow-lift);
+  }
+  .shop-card[data-active="true"] {
+    @apply border-pine/60 shadow-(--shadow-lift);
+  }
+}
+
+/* Leaflet to match the chrome */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: #e8ebe9;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  border: 1px solid var(--color-line);
+  box-shadow: var(--shadow-pop);
+}
+.yf-pin {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  background: var(--color-charcoal);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  color: #fff;
+  font: 700 10px/1 var(--font-sans);
+}
+.yf-pin > span { transform: rotate(45deg); }
+.yf-pin--partner { background: var(--color-amber); color: var(--color-ink); }
+.yf-pin--offer { background: var(--color-cta); color: var(--color-ink); }
+.yf-pin--active {
+  background: var(--color-pine);
+  color: #fff;
+  outline: 3px solid rgb(23 82 53 / 0.35);
+}
+.yf-cluster {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-pine);
+  color: #fff;
+  border: 3px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+  font: 700 12px/1 var(--font-display);
+}
+
+/* Track map: truck markers + Love's stops */
+.yf-truck {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-charcoal);
+}
+.yf-truck svg { fill: var(--color-charcoal); stroke: #fff; stroke-width: 1; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4)); }
+.yf-truck--dot {
+  border-radius: 50%;
+  background: var(--color-charcoal);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.45);
+  color: #fff;
+  font: 700 10px/1 var(--font-sans);
+}
+.yf-truck--active.yf-truck--dot { background: var(--color-pine); outline: 3px solid rgb(23 82 53 / 0.35); }
+.yf-truck--active svg { fill: var(--color-pine); }
+/* Truck-with-number marker: cab + wheels take currentColor, the cargo box
+   holds the unit number. Selected = pine fill + white number. */
+.yf-truckm { color: var(--color-charcoal); }
+.yf-truckm svg { overflow: visible; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.4)); }
+.yf-truckm .box { fill: #fff; stroke: currentColor; }
+.yf-truckm .num { fill: var(--color-charcoal); font-family: var(--font-sans); }
+.yf-truckm.active { color: var(--color-pine); }
+.yf-truckm.active svg { filter: drop-shadow(0 0 3px rgb(23 82 53 / 0.6)); }
+.yf-truckm.active .box { fill: var(--color-pine); }
+.yf-truckm.active .num { fill: #fff; }
+.yf-loves {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: var(--color-cta);
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  color: #fff;
+  font: 800 11px/1 var(--font-display);
+}
+.yf-loves-cluster {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-cta);
+  color: #fff;
+  border: 3px solid rgb(255 255 255 / 0.9);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+  font: 700 12px/1 var(--font-display);
+}
+
+/* Single orchestrated hero reveal */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.hero-rise { animation: hero-rise 0.5s ease-out both; }
+.hero-rise-2 { animation: hero-rise 0.5s ease-out 0.12s both; }
+
+/* Scroll reveal: elements fade/rise once as they enter the viewport. */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Signature hero moment: a semi drives across the road line. Transform-only,
+   GPU-composited, disabled under prefers-reduced-motion by the global rule. */
+@keyframes drive-across {
+  from { transform: translateX(-180px); }
+  to { transform: translateX(calc(100vw + 40px)); }
+}
+.drive {
+  animation: drive-across 26s linear infinite;
+  will-change: transform;
+}
+
+/* Media hover zoom (cards) */
+.zoom-media img {
+  transition: transform 0.45s ease;
+}
+.zoom-media:hover img {
+  transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

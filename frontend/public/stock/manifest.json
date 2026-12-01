@@ -1,0 +1,31 @@
+{
+  "truck_trailer": [
+    "truckstop.jpg",
+    "semi-white.jpg",
+    "workshop.jpg",
+    "mack-classic.jpg"
+  ],
+  "tire": [
+    "tires-haul.jpg",
+    "workshop.jpg",
+    "truckstop.jpg"
+  ],
+  "towing": [
+    "wrecker.jpg",
+    "truckstop.jpg"
+  ],
+  "mobile_mechanic": [
+    "mechanic-engine.jpg",
+    "workshop.jpg",
+    "semi-white.jpg"
+  ],
+  "pickup_auto": [
+    "workshop.jpg",
+    "mack-classic.jpg",
+    "truckstop.jpg"
+  ],
+  "other": [
+    "truckstop.jpg",
+    "semi-white.jpg"
+  ]
+}
