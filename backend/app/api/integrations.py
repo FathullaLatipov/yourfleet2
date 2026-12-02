@@ -20,12 +20,14 @@ from app.schemas import (
     SamsaraAccountIn,
     SamsaraAccountOut,
 )
-from app.security import require_fleet_user
+from app.security import require_roles
 from app.services import crypto
 from app.services import samsara as samsara_svc
 
 router = APIRouter(prefix="/api/integrations", tags=["integrations"])
-owner_user = require_fleet_user()
+# Per-caller on purpose: integration tokens are never shared, even when the
+# fleet is (SHARED_FLEET_OWNER).
+owner_user = require_roles(UserRole.DRIVER, UserRole.FLEET_MANAGER, UserRole.ADMIN)
 
 # Catalog. `available` False = shown as "coming soon" (token not accepted yet).
 PROVIDERS: dict[str, dict] = {
