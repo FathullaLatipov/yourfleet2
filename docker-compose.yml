@@ -40,7 +40,7 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://fleet2:${F2_DB_PASSWORD}@db:5432/fleet2
       JWT_SECRET: ${F2_JWT_SECRET:?set F2_JWT_SECRET in .env}
-      CORS_ORIGINS: ${F2_CORS_ORIGINS:-*}
+      CORS_ORIGINS: ${F2_CORS_ORIGINS:-https://yourfleet2.vercel.app}
       FRONTEND_URL: ${F2_FRONTEND_URL:-https://yourfleet2.vercel.app}
       GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
