@@ -24,10 +24,10 @@ from app.models import (
     utcnow,
 )
 from app.schemas import LinkCodeIn, LinkCodeOut, PtiOut, TelegramDriverOut, TelegramStatusOut
-from app.security import require_roles
+from app.security import require_fleet_user
 
 router = APIRouter(prefix="/api/fleet", tags=["telegram"])
-fleet_user = require_roles(UserRole.DRIVER, UserRole.FLEET_MANAGER, UserRole.ADMIN)
+fleet_user = require_fleet_user()
 
 _ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # no ambiguous chars
 CODE_TTL_DAYS = 30

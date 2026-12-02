@@ -9,6 +9,7 @@ import bcrypt
 import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -107,5 +108,25 @@ def require_roles(*roles: UserRole):
         if user.role not in roles:
             raise HTTPException(status.HTTP_403_FORBIDDEN, "Insufficient permissions")
         return user
+
+    return dependency
+
+
+def shared_fleet_owner(db: Session) -> User | None:
+    """The account whose fleet everyone shares (settings.shared_fleet_owner),
+    or None when fleets are per-account."""
+    email = get_settings().shared_fleet_owner.strip().lower()
+    if not email:
+        return None
+    return db.execute(select(User).where(User.email == email)).scalar_one_or_none()
+
+
+def require_fleet_user():
+    """Fleet endpoints' user: the caller must be a driver, fleet manager or
+    admin; the fleet they act on is the shared one when configured."""
+    roles = require_roles(UserRole.DRIVER, UserRole.FLEET_MANAGER, UserRole.ADMIN)
+
+    def dependency(user: User = Depends(roles), db: Session = Depends(get_db)) -> User:
+        return shared_fleet_owner(db) or user
 
     return dependency

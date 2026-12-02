@@ -25,6 +25,10 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     frontend_url: str = "https://your-fleet.vercel.app"
+    # Personal/demo build: when set to an account email, every fleet user
+    # (driver, fleet manager, admin) works on that account's fleet, so all
+    # sign-ups see the same trucks, drivers and repairs. Empty = per-account.
+    shared_fleet_owner: str = ""
     # Shared Telegram bot for driver PTI (one bot for all carriers; drivers
     # link with a per-company code). Create it in @BotFather.
     telegram_bot_token: str = ""

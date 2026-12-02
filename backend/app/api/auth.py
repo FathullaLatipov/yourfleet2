@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
-from app.models import User, utcnow
+from app.models import User, UserRole, utcnow
 from app.rate_limit import rate_limit
 from app.schemas import (
     ForgotPasswordIn, LoginIn, RegisterIn, ResendCodeIn, ResetPasswordIn, TokenOut, UserOut,
@@ -16,7 +16,8 @@ from app.schemas import (
 )
 from app.security import (
     RESET_TOKEN_TTL_MINUTES, create_access_token, create_password_reset_token,
-    get_current_user, hash_password, user_for_reset_token, verify_password,
+    get_current_user, hash_password, shared_fleet_owner, user_for_reset_token,
+    verify_password,
 )
 from app.services import email as email_service
 
@@ -183,5 +184,13 @@ def reset_password(body: ResetPasswordIn, request: Request, db: Session = Depend
 
 
 @router.get("/me", response_model=UserOut)
-def me(user: User = Depends(get_current_user)):
-    return user
+def me(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    owner = shared_fleet_owner(db) if user.role != UserRole.PROVIDER else None
+    if owner is None or owner.id == user.id:
+        return user
+    # Shared fleet: show the fleet's company in the console, keep the rest.
+    return UserOut.model_validate(user).model_copy(update={
+        "carrier_name": owner.carrier_name,
+        "mc_number": owner.mc_number,
+        "dot_number": owner.dot_number,
+    })

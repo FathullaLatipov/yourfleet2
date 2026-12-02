@@ -42,6 +42,9 @@ services:
       JWT_SECRET: ${F2_JWT_SECRET:?set F2_JWT_SECRET in .env}
       CORS_ORIGINS: ${F2_CORS_ORIGINS:-https://yourfleet2.vercel.app}
       FRONTEND_URL: ${F2_FRONTEND_URL:-https://yourfleet2.vercel.app}
+      # Everyone sees this account's fleet (seeded by the private, untracked
+      # backend/private_seed/seed_makai.py — see its docstring).
+      SHARED_FLEET_OWNER: ${F2_SHARED_FLEET_OWNER:-makai-fleet@example.com}
       GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-lite-latest}

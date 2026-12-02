@@ -34,3 +34,7 @@ backend/*.mp4
 
 # RingCentral app credentials (local only — real secret lives in VPS .env)
 keys.json
+
+# Real fleet data (driver names, phones) — never commit; the repo is public
+fleetcore/
+backend/private_seed/

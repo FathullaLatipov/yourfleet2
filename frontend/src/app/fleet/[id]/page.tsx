@@ -554,6 +554,8 @@ function TruckDetails({ v, onSaved, editSignal = 0 }: { v: Vehicle; onSaved: () 
             <select id="td-own" className="field mt-1" value={f.ownership}
                     onChange={(e) => setF({ ...f, ownership: e.target.value })}>
               <option value="">—</option>
+              <option value="Company">Company</option>
+              <option value="Vendor">Vendor</option>
               <option value="Owner">Owner</option>
               <option value="Owner-operator">Owner-operator</option>
               <option value="Leased">Leased</option>

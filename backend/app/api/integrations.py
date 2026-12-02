@@ -20,12 +20,12 @@ from app.schemas import (
     SamsaraAccountIn,
     SamsaraAccountOut,
 )
-from app.security import require_roles
+from app.security import require_fleet_user
 from app.services import crypto
 from app.services import samsara as samsara_svc
 
 router = APIRouter(prefix="/api/integrations", tags=["integrations"])
-owner_user = require_roles(UserRole.DRIVER, UserRole.FLEET_MANAGER, UserRole.ADMIN)
+owner_user = require_fleet_user()
 
 # Catalog. `available` False = shown as "coming soon" (token not accepted yet).
 PROVIDERS: dict[str, dict] = {

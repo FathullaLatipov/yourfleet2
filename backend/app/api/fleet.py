@@ -51,7 +51,7 @@ from app.schemas import (
     VehicleOut,
     VehicleUpdateIn,
 )
-from app.security import require_roles
+from app.security import require_fleet_user
 from app.services import depreciation as depreciation_svc
 from app.services.fleet_links import link_operator, link_trailer
 from app.services.geo import SearchFilters, search_businesses
@@ -59,7 +59,7 @@ from app.services.maintenance import check_vehicle_maintenance, schedule_status
 
 router = APIRouter(prefix="/api/fleet", tags=["fleet"])
 
-fleet_user = require_roles(UserRole.DRIVER, UserRole.FLEET_MANAGER, UserRole.ADMIN)
+fleet_user = require_fleet_user()
 
 # PTI defect type -> service-catalog slug, for shop/price suggestions.
 DEFECT_SERVICE_MAP = [

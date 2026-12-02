@@ -194,6 +194,8 @@ function FleetInner() {
             <select id="fv-own" className="field mt-1" value={form.ownership}
                     onChange={(e) => setForm({ ...form, ownership: e.target.value })}>
               <option value="">—</option>
+              <option value="Company">Company</option>
+              <option value="Vendor">Vendor</option>
               <option value="Owner">Owner</option>
               <option value="Owner-operator">Owner-operator</option>
               <option value="Leased">Leased</option>
