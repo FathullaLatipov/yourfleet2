@@ -323,7 +323,7 @@ def cmd_check_maintenance(_: argparse.Namespace) -> int:
 
 
 def cmd_create_admin(args: argparse.Namespace) -> int:
-    from app.models import User, UserRole
+    from app.models import User, UserRole, utcnow
     from app.security import hash_password
     from sqlalchemy import select
 
@@ -338,6 +338,9 @@ def cmd_create_admin(args: argparse.Namespace) -> int:
         db.add(User(
             email=args.email, password_hash=hash_password(password),
             full_name=args.name, role=UserRole.ADMIN,
+            # Created from a trusted shell: no emailed code exists to confirm,
+            # and login rejects unverified accounts whenever email is on.
+            email_verified_at=utcnow(),
         ))
         db.commit()
     print(f"Admin user created: {args.email}")

@@ -35,7 +35,7 @@ npx vercel@latest --prod   # production deploy
 
 | Variable | Value | Notes |
 |---|---|---|
-| `API_PROXY_TARGET` | `http://187.124.130.233:8010` | Optional, this is the default. Read at build time — redeploy after changing. |
+| `API_PROXY_TARGET` | `http://187.124.130.233:8020` | Optional, this is the default. Read at build time — redeploy after changing. |
 | `NEXT_PUBLIC_API_URL` | *(leave unset)* | Unset = same-origin `/api` through the proxy. |
 | `NEXT_PUBLIC_RINGCENTRAL_CLIENT_ID` | *(optional)* | RingCentral phone widget. |
 

@@ -58,7 +58,7 @@ function LoginInner() {
     try {
       const user = await login(email, password);
       const next = params.get("next");
-      router.push(next ?? (user.role === "provider" ? "/provider" : user.role === "admin" ? "/admin" : "/dashboard"));
+      router.push(next ?? (user.role === "provider" ? "/provider" : "/dashboard"));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Sign-in failed");
       setBusy(false);

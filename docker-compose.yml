@@ -1,20 +1,28 @@
-# Production deployment for the YourFleet backend (API + its own PostgreSQL).
-# Requires a .env file next to this file with:
-#   YF_DB_PASSWORD=...   YF_JWT_SECRET=...   GOOGLE_PLACES_API_KEY=... (optional)
-name: yourfleet
+# fleet2 — personal YourFleet v2 backend (API + its own PostgreSQL).
+# Runs side by side with the original "yourfleet" stack on the same VPS and
+# shares nothing with it (own project name, volumes, port 8020).
+#
+# .env next to this file:
+#   F2_DB_PASSWORD=...  F2_JWT_SECRET=...
+#   GEMINI_API_KEY=... GOOGLE_PLACES_API_KEY=...   (optional)
+#
+# No email provider on purpose: sign-up is verified instantly, no codes.
+# No Telegram bot / Samsara loop: they would fight the original stack's bot
+# over the same token.
+name: fleet2
 
 services:
   db:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_DB: yourfleet
-      POSTGRES_USER: yourfleet
-      POSTGRES_PASSWORD: ${YF_DB_PASSWORD:?set YF_DB_PASSWORD in .env}
+      POSTGRES_DB: fleet2
+      POSTGRES_USER: fleet2
+      POSTGRES_PASSWORD: ${F2_DB_PASSWORD:?set F2_DB_PASSWORD in .env}
     volumes:
-      - yourfleet_pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U yourfleet -d yourfleet"]
+      test: ["CMD-SHELL", "pg_isready -U fleet2 -d fleet2"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -27,78 +35,23 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    # Migrate on every start, then serve.
+    command: ["sh", "-c", "alembic upgrade head && exec python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 2"]
     environment:
-      DATABASE_URL: postgresql+psycopg://yourfleet:${YF_DB_PASSWORD}@db:5432/yourfleet
-      JWT_SECRET: ${YF_JWT_SECRET:?set YF_JWT_SECRET in .env}
-      CORS_ORIGINS: ${YF_CORS_ORIGINS:-https://your-fleet.vercel.app}
+      DATABASE_URL: postgresql+psycopg://fleet2:${F2_DB_PASSWORD}@db:5432/fleet2
+      JWT_SECRET: ${F2_JWT_SECRET:?set F2_JWT_SECRET in .env}
+      CORS_ORIGINS: ${F2_CORS_ORIGINS:-*}
+      FRONTEND_URL: ${F2_FRONTEND_URL:-https://yourfleet2.vercel.app}
       GOOGLE_PLACES_API_KEY: ${GOOGLE_PLACES_API_KEY:-}
-      SAMSARA_API_TOKEN: ${SAMSARA_API_TOKEN:-}
-      MONDAY_API_TOKEN: ${MONDAY_API_TOKEN:-}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-YourFleet <onboarding@resend.dev>}
-      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      FRONTEND_URL: ${FRONTEND_URL:-https://your-fleet.vercel.app}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-flash-lite-latest}
       ENVIRONMENT: production
       MEDIA_DIR: /app/media
     ports:
-      - "8010:8000"
+      - "8020:8000"
     volumes:
-      - yourfleet_media:/app/media
-
-  # Keeps odometer / GPS / DVIR defects in step with Samsara for one fleet
-  # account. Idles until SAMSARA_API_TOKEN and SAMSARA_SYNC_OWNER are set.
-  samsara-sync:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    # No --create-missing: connect/update trucks already in the fleet (matched
-    # by Samsara id, VIN, or unit number); don't invent trucks for Samsara
-    # gateway serials. Add --create-missing back for a fresh, empty account.
-    command: ["python", "-m", "app.cli", "samsara-loop",
-              "--interval", "${SAMSARA_SYNC_INTERVAL:-900}"]
-    environment:
-      DATABASE_URL: postgresql+psycopg://yourfleet:${YF_DB_PASSWORD}@db:5432/yourfleet
-      JWT_SECRET: ${YF_JWT_SECRET:?set YF_JWT_SECRET in .env}
-      SAMSARA_API_TOKEN: ${SAMSARA_API_TOKEN:-}
-      SAMSARA_SYNC_OWNER: ${SAMSARA_SYNC_OWNER:-}
-      RESEND_API_KEY: ${RESEND_API_KEY:-}
-      EMAIL_FROM: ${EMAIL_FROM:-YourFleet <onboarding@resend.dev>}
-      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
-      SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER:-}
-      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
-      FRONTEND_URL: ${FRONTEND_URL:-https://your-fleet.vercel.app}
-      ENVIRONMENT: production
-
-  # Shared driver-PTI Telegram bot (long-polling). Idles until
-  # TELEGRAM_BOT_TOKEN is set; drivers link per-carrier with a code.
-  telegram-bot:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-    command: ["python", "-m", "app.cli", "telegram-bot"]
-    environment:
-      DATABASE_URL: postgresql+psycopg://yourfleet:${YF_DB_PASSWORD}@db:5432/yourfleet
-      JWT_SECRET: ${YF_JWT_SECRET:?set YF_JWT_SECRET in .env}
-      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
-      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
-      ENVIRONMENT: production
+      - media:/app/media
 
 volumes:
-  yourfleet_pgdata:
-  yourfleet_media:
+  pgdata:
+  media:

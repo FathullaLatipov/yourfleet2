@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
   // HTTPS frontend (Vercel) talk to an HTTP backend without mixed content,
   // and removes the need for CORS. Override with API_PROXY_TARGET at build.
   async rewrites() {
-    const target = process.env.API_PROXY_TARGET ?? "http://187.124.130.233:8010";
+    const target = process.env.API_PROXY_TARGET ?? "http://187.124.130.233:8020";
     return [
       { source: "/api/:path*", destination: `${target}/api/:path*` },
       { source: "/media/:path*", destination: `${target}/media/:path*` },

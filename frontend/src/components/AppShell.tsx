@@ -161,16 +161,14 @@ export function AppShell({ title, children }: { title: string; children: React.R
       </Gate>
     );
   }
-  if (user.role === "provider" || user.role === "admin") {
-    const home = user.role === "admin" ? "/admin" : "/provider";
+  // Admins use the fleet area too (the API allows it); only shops are sent away.
+  if (user.role === "provider") {
     return (
       <Gate>
         <BrandMark className="mx-auto h-12 w-12" />
         <h1 className="display mt-4 text-2xl font-bold">This area is for carriers</h1>
         <p className="mt-2 text-[15px] text-steel">The fleet dashboard is for driver and fleet-manager accounts.</p>
-        <Link href={home} className="btn mt-6 w-full !py-3">
-          {user.role === "admin" ? "Open admin console" : "Open my shop dashboard"}
-        </Link>
+        <Link href="/provider" className="btn mt-6 w-full !py-3">Open my shop dashboard</Link>
       </Gate>
     );
   }
@@ -193,6 +191,12 @@ export function AppShell({ title, children }: { title: string; children: React.R
               : <SideLink key={item.href} item={item} pathname={pathname} />)}
         </nav>
         <div className="border-t border-line px-3 py-3">
+          {user.role === "admin" && (
+            <Link href="/admin"
+                  className="block w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-steel transition-colors hover:bg-mist hover:text-ink">
+              Admin console
+            </Link>
+          )}
           <button onClick={signOut}
                   className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-steel transition-colors hover:bg-mist hover:text-ink">
             Sign out
